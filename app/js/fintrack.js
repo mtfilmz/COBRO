@@ -299,7 +299,12 @@
       if (!bindingId || !UUID.test(bindingId)) return;
       var s = JSON.parse(JSON.stringify(C.settings));
       s.fintrack = Object.assign({}, s.fintrack || {}, { bindingId: bindingId, enabled: true });
-      return C.commit({ put: { kv: [{ key: 'settings', value: s }] } })
+      /* _m actualizado al momento de la recuperación para que estos settings ganen
+         sobre cualquier versión anterior que baje la nube en la próxima sincronización. */
+      s._m = Date.now();
+      /* remote: true → sube los settings a Supabase inmediatamente, así todos los
+         equipos ven la conexión activa y la nube no vuelve a pisar el binding_id. */
+      return C.commit({ put: { kv: [{ key: 'settings', value: s }] }, remote: true })
         .then(function () { C.toast('Conexión con FinTrack restaurada automáticamente.'); });
     }).catch(function () { /* si Rust no tiene binding_id guardado, no pasa nada */ });
   };
