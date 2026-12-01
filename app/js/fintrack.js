@@ -273,7 +273,8 @@
       s.fintrack.connectedAt = Date.now();
       s.fintrack.since = C.today();
       if (!s.billing.fintrackDesde) s.billing.fintrackDesde = s.fintrack.connectedAt;
-      return C.commit({ put: { kv: [{ key: 'settings', value: s }], audit: [C.auditRow('FinTrack', 'Cobro conectado con FinTrack')] } })
+      s._m = Date.now();
+      return C.commit({ put: { kv: [{ key: 'settings', value: s }], audit: [C.auditRow('FinTrack', 'Cobro conectado con FinTrack')] }, remote: true })
         .then(function () {
           /* Guardamos el binding_id en Rust para que sobreviva actualizaciones del instalador. */
           return invoke('fintrack_guardar_vinculo', { bindingId: s.fintrack.bindingId }).catch(function () { /* no crítico */ });
